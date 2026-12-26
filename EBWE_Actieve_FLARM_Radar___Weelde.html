@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EBWE Actieve FLARM Radar — Weelde</title>
+<style>
+  :root {
+    --bg-app: #060b14;
+    --bg-panel: #0d1524;
+    --bg-card: #131f33;
+    --bg-card-hover: #1b2942;
+    --border: #24334a;
+    --text-main: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-dim: rgba(56, 189, 248, 0.14);
+    --green: #10b981;
+    --orange: #f97316;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --purple: #a855f7;
+    --radius: 12px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg-app);
+    color: var(--text-main);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .app-shell {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    position: relative;
+  }
+
+  /* Zijpaneel */
+  .sidebar {
+    width: 400px;
+    max-width: 92vw;
+    height: 100%;
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    z-index: 30;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(13, 21, 36, 0.98);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-weight: 700;
+    font-size: 14.5px;
+    color: #fff;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-sub {
+    font-size: 10.5px;
+    color: var(--green);
+    font-family: var(--font-mono);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 1px;
+  }
+
+  .pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: pulse 1.8s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 8px 12px;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    background: #09101c;
+  }
+
+  .tab-btn {
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-weight: 600;
+    font-size: 12.5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .tab-btn.active {
+    background: var(--bg-card);
+    color: #fff;
+    border-color: var(--border);
+  }
+
+  .sidebar-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab-pane {
+    display: none;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .tab-pane.active {
+    display: flex;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 11px 12px;
+  }
+
+  .card-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  input[type="text"], select {
+    width: 100%;
+    background: #080f1a;
+    border: 1px solid var(--border);
+    color: #fff;
+    border-radius: 8px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  input[type="text"]:focus, select:focus {
+    border-color: var(--accent);
+  }
+
+  input[type="color"] {
+    width: 36px;
+    height: 33px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #080f1a;
+    padding: 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--bg-card-hover);
+    color: #fff;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    user-select: none;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .btn:hover { background: #243554; }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #051120;
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: #7dd3fc; }
+  .btn-sm { padding: 4px 8px; font-size: 11px; border-radius: 7px; }
+
+  /* EBWE Toggle Banner */
+  .ebwe-filter-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 10px;
+    padding: 9px 11px;
+    gap: 10px;
+  }
+
+  .switch-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12.5px;
+    color: #ecfdf5;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .switch-label input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--green);
+    cursor: pointer;
+  }
+
+  /* Filter Pills */
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .pill {
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: #080f1a;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+
+  .pill.active {
+    background: rgba(56, 189, 248, 0.18);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* Vliegtuigenlijst */
+  .fleet-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .aircraft-item {
+    background: #0a1220;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+
+  .aircraft-item.selected-focus {
+    border-color: var(--accent);
+    background: rgba(56, 189, 248, 0.08);
+  }
+
+  .aircraft-item input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    margin-top: 8px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .ac-icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .ac-info {
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+  }
+
+  .ac-top {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .ac-reg {
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+  }
+
+  .flarm-badge {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.12);
+    color: var(--accent);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    cursor: pointer;
+  }
+
+  .status-badge {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .st-sleep { background: rgba(249,115,22,0.18); color: #fb923c; border: 1px solid rgba(249,115,22,0.35); }
+  .st-thermiek { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .st-kruis { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .st-circuit { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.35); }
+  .st-geland { background: rgba(148,163,184,0.18); color: #cbd5e1; border: 1px solid rgba(148,163,184,0.3); }
+
+  .ac-sub {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ac-meta-row {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: #cbd5e1;
+    margin-top: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .ac-live-mini {
+    text-align: right;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    flex-shrink: 0;
+  }
+
+  /* Kaart Viewport */
+  .map-viewport {
+    flex: 1;
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    background: #060b14;
+    touch-action: none;
+  }
+
+  canvas#radarCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+  }
+
+  canvas#radarCanvas:active { cursor: grabbing; }
+
+  .map-top-bar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    pointer-events: none;
+    z-index: 20;
+  }
+
+  .map-top-left, .map-top-right {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    pointer-events: auto;
+  }
+
+  .map-top-right { align-items: flex-end; }
+
+  .glass-pill {
+    background: rgba(13, 21, 36, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 11px;
+    padding: 6px 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+
+  .mobile-header-pill {
+    display: none;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .zoom-controls {
+    position: absolute;
+    right: 12px;
+    bottom: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    z-index: 20;
+  }
+
+  .zoom-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: rgba(13, 21, 36, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Telemetrie HUD */
+  .telemetry-hud {
+    position: absolute;
+    left: 12px;
+    bottom: 16px;
+    width: 375px;
+    max-width: calc(100vw - 70px);
+    background: rgba(13, 21, 36, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px;
+    padding: 12px 14px;
+    z-index: 22;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.6);
+    display: none;
+  }
+
+  .telemetry-hud.visible { display: block; }
+
+  .hud-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin-top: 9px;
+  }
+
+  .hud-metric {
+    background: rgba(6, 11, 20, 0.78);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 8px;
+  }
+
+  .hud-label { font-size: 9.5px; text-transform: uppercase; color: var(--text-muted); }
+  .hud-val { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; color: #fff; margin-top: 1px; }
+
+  /* Replay Bar */
+  .replay-bar {
+    position: absolute;
+    left: 12px;
+    right: 60px;
+    bottom: 16px;
+    background: rgba(13, 21, 36, 0.95);
+    border: 1px solid rgba(249, 115, 22, 0.55);
+    border-radius: 14px;
+    padding: 12px 14px;
+    z-index: 25;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .replay-bar.visible { display: flex; }
+
+  canvas#barogramCanvas {
+    width: 100%;
+    height: 54px;
+    background: #060b14;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: block;
+  }
+
+  input[type="range"] { width: 100%; accent-color: var(--orange); cursor: pointer; }
+
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+
+  .toast {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid var(--accent);
+    padding: 8px 15px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    z-index: 100;
+    transition: transform 0.25s ease;
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 28;
+  }
+
+  @media (max-width: 820px) {
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      transform: translateX(-100%);
+      box-shadow: 12px 0 32px rgba(0,0,0,0.7);
+    }
+    .sidebar.open { transform: translateX(0); }
+    .sidebar-backdrop.open { display: block; }
+    .mobile-header-pill { display: flex; }
+    .replay-bar { right: 12px; bottom: 68px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast">Melding</div>
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+<div class="app-shell">
+  <!-- Zijpaneel -->
+  <aside id="sidebar" class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 12L18.5 5.5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">EBWE Actieve FLARM Radar</div>
+          <div class="brand-sub"><span class="pulse-dot"></span><span id="statusLabel">EBWE SIMULATIE ACTIEF</span></div>
+        </div>
+      </div>
+      <button id="closeSidebarBtn" class="btn btn-sm" style="display:none;">Sluiten</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="fleet">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>
+        Actieve Vloot (<span id="fleetCount">12/14</span>)
+      </button>
+      <button class="tab-btn" data-tab="igc">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        IGC Replay
+      </button>
+    </div>
+
+    <div class="sidebar-body">
+      <!-- TAB 1: ACTIEVE VLOOT -->
+      <div id="pane-fleet" class="tab-pane active">
+        <!-- EBWE Startfilter -->
+        <div class="ebwe-filter-bar">
+          <label class="switch-label" for="onlyEbweToggle">
+            <span>
+              <strong>Alleen gestart vanaf EBWE</strong>
+              <div style="font-size:10.5px; color:#a7f3d0; font-weight:400;">Takeoff-detectie &le; 2 km van baan 07/25</div>
+            </span>
+            <input type="checkbox" id="onlyEbweToggle" checked>
+          </label>
+        </div>
+
+        <!-- Databron Schakelaar -->
+        <div class="card">
+          <div class="card-title">
+            <span>Databron &amp; OGN Feed</span>
+            <button id="toggleOgnSettingsBtn" class="btn btn-sm">Proxy / DDB</button>
+          </div>
+          <div class="grid-2">
+            <button id="modeSimBtn" class="btn btn-primary btn-sm">Live Simulatie</button>
+            <button id="modeOgnBtn" class="btn btn-sm">Live OGN Radar</button>
+          </div>
+          <div id="ognSettingsBox" style="display:none; margin-top:9px; border-top:1px solid var(--border); padding-top:9px;">
+            <label style="font-size:10.5px; color:var(--text-muted); display:block; margin-bottom:4px;">OGN Live Endpoint / CORS-proxy URL:</label>
+            <input type="text" id="ognUrlInput" value="https://live.glidernet.org/lxml.php?a=0&b=51.65&c=51.15&d=5.35&e=4.55">
+            <div class="row" style="margin-top:7px;">
+              <button id="syncDdbBtn" class="btn btn-sm" style="flex:1;">OGN DDB Sync</button>
+              <button id="resetFleetBtn" class="btn btn-sm">Reset Weelde</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Nieuw FLARM ID Toevoegen -->
+        <div class="card">
+          <div class="card-title"><span>FLARM ID Toevoegen</span></div>
+          <form id="addAircraftForm" style="display:flex; flex-direction:column; gap:7px;">
+            <div class="grid-2">
+              <input type="text" id="newFlarmId" placeholder="FLARM ID (bv. 3E9A11)" maxlength="6" required style="font-family:var(--font-mono); text-transform:uppercase;">
+              <input type="text" id="newReg" placeholder="Reg. (bv. OO-XYZ)" maxlength="10" required style="text-transform:uppercase;">
+            </div>
+            <div class="row">
+              <input type="text" id="newType" placeholder="Type (bv. LS8 / DR400)" required style="flex:1;">
+              <select id="newCat" style="width:120px;">
+                <option value="GLIDER_1">Zweef 1-zit</option>
+                <option value="GLIDER_2">Zweef 2-zit</option>
+                <option value="TMG">TMG</option>
+                <option value="SEP">Motor (SEP)</option>
+                <option value="TOW">Sleepkist</option>
+                <option value="HELI">Helikopter</option>
+              </select>
+              <input type="color" id="newColor" value="#38bdf8" title="Kleur">
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm">+ Toevoegen aan EBWE Radar</button>
+          </form>
+        </div>
+
+        <!-- Categorie Filter & Selectie -->
+        <div class="card">
+          <div class="card-title">
+            <span>Filter &amp; Zichtbaarheid</span>
+            <div class="row" style="gap:4px;">
+              <button id="selectAllBtn" class="btn btn-sm">Alles</button>
+              <button id="selectNoneBtn" class="btn btn-sm">Niets</button>
+            </div>
+          </div>
+          <div class="filter-pills" id="categoryPills">
+            <button class="pill active" data-cat="ALL">Alle</button>
+            <button class="pill" data-cat="GLIDER">Zweefvliegtuigen</button>
+            <button class="pill" data-cat="TMG">TMG</button>
+            <button class="pill" data-cat="MOTOR">Motor / Sleep</button>
+          </div>
+        </div>
+
+        <!-- Vliegtuigenlijst -->
+        <div id="fleetList" class="fleet-list"></div>
+
+        <!-- Legenda -->
+        <div class="card">
+          <div class="card-title"><span>Toestelsymbolen (Bovenaanzicht)</span></div>
+          <div class="legend-grid" id="legendContainer"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: EIGEN IGC REPLAY (GEEN 30-DAGEN SIMULATIE) -->
+      <div id="pane-igc" class="tab-pane">
+        <div class="card">
+          <div class="card-title"><span>Eigen .IGC Vluchtbestand Laden</span></div>
+          <p style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+            Upload een echt <code style="color:var(--accent);">.igc</code> logbestand uit je FLARM of boordcomputer. De B-records worden direct op de vectorkaart getekend met een meebewegend hoogteprofiel (barogram).
+          </p>
+          <input type="file" id="igcFileInput" accept=".igc,.IGC" style="font-size:12px; color:var(--text-muted); width:100%;">
+        </div>
+
+        <div id="loadedIgcCard" class="card" style="display:none;">
+          <div class="card-title"><span>Geladen IGC Vlucht</span></div>
+          <div style="font-weight:700; font-size:14px; color:#fff;" id="loadedIgcReg">--</div>
+          <div style="font-size:11.5px; color:var(--text-muted); margin:3px 0 8px;" id="loadedIgcFile">--</div>
+          <div class="row" style="justify-content:space-between; font-family:var(--font-mono); font-size:11px; color:#cbd5e1; margin-bottom:10px;">
+            <span id="loadedIgcPts">0 punten</span>
+            <span id="loadedIgcMaxAlt">Max 0 m</span>
+          </div>
+          <div class="grid-2">
+            <button id="replayLoadedIgcBtn" class="btn btn-primary btn-sm">▶ Afspelen</button>
+            <button id="clearLoadedIgcBtn" class="btn btn-sm">Wissen</button>
+          </div>
+        </div>
+
+        <div class="card" style="background:rgba(15,23,42,0.5);">
+          <div class="card-title"><span>Over historische data</span></div>
+          <p style="font-size:11.5px; color:var(--text-muted);">
+            Deze radar toont geen gesimuleerde 30-dagen historie, omdat FLARM/OGN openbaar geen langdurig IGC-archief aanbiedt. Gebruik dit tabblad om je eigen echte vluchtlogs af te spelen.
+          </p>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Hoofd Kaartweergave -->
+  <main class="map-viewport" id="mapViewport">
+    <canvas id="radarCanvas"></canvas>
+
+    <div class="map-top-bar">
+      <div class="map-top-left">
+        <div class="glass-pill mobile-header-pill">
+          <div class="brand-icon" style="width:26px; height:26px; border-radius:7px;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="9"/><path d="M12 12L18 6"/>
+            </svg>
+          </div>
+          <div>
+            <div style="font-weight:700; font-size:12.5px; color:#fff;">EBWE Radar Weelde</div>
+            <div style="font-size:10px; color:var(--green); font-family:var(--font-mono);" id="mobileStatusText">● ACTIEF</div>
+          </div>
+          <button id="openSidebarBtn" class="btn btn-sm" style="margin-left:4px;">Paneel</button>
+        </div>
+
+        <div class="glass-pill row" style="padding:4px; gap:4px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary map-style-btn" data-style="dark">Radar Dark</button>
+          <button class="btn btn-sm map-style-btn" data-style="roadmap">Roadmap</button>
+          <button class="btn btn-sm map-style-btn" data-style="terrain">Terrein</button>
+          <button class="btn btn-sm map-style-btn" data-style="vfr">VFR Sectie</button>
+        </div>
+      </div>
+
+      <div class="map-top-right">
+        <button id="centerWeeldeBtn" class="glass-pill btn btn-sm" style="font-weight:700;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.3"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          Weelde (EBWE)
+        </button>
+        <div class="glass-pill" style="font-family:var(--font-mono); font-size:10.5px; color:var(--text-muted);" id="cursorCoordsLabel">
+          51.3947°N 004.9600°E
+        </div>
+      </div>
+    </div>
+
+    <div class="zoom-controls">
+      <button id="zoomInBtn" class="zoom-btn" title="Inzoomen">+</button>
+      <button id="zoomOutBtn" class="zoom-btn" title="Uitzoomen">−</button>
+    </div>
+
+    <!-- Live Telemetrie HUD -->
+    <div id="telemetryHud" class="telemetry-hud">
+      <div class="row" style="justify-content:space-between;">
+        <div class="row">
+          <div id="hudIconBox" class="ac-icon-box"></div>
+          <div>
+            <div class="row" style="gap:5px; flex-wrap:wrap;">
+              <strong id="hudReg" style="font-size:14.5px;">OO-ZKA</strong>
+              <span id="hudFlarm" class="flarm-badge">DDA101</span>
+              <span id="hudStatusBadge" class="status-badge st-sleep">Sleep</span>
+            </div>
+            <div id="hudType" style="font-size:11px; color:var(--text-muted);">ASK 21</div>
+          </div>
+        </div>
+        <div class="row" style="gap:4px;">
+          <button id="hudFollowBtn" class="btn btn-sm">Volg</button>
+          <button id="hudCloseBtn" class="btn btn-sm">✕</button>
+        </div>
+      </div>
+      <div class="hud-grid">
+        <div class="hud-metric">
+          <div class="hud-label">Start / Duur</div>
+          <div class="hud-val" id="hudTakeoff">--:--</div>
+          <div style="font-size:10px; color:var(--green); font-family:var(--font-mono);" id="hudDuration">00:00</div>
+        </div>
+        <div class="hud-metric">
+          <div class="hud-label">Hoogte</div>
+          <div class="hud-val" id="hudAlt">0 m</div>
+          <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);" id="hudAltFt">0 ft</div>
+        </div>
+        <div class="hud-metric">
+          <div class="hud-label">Snelheid</div>
+          <div class="hud-val" id="hudSpd">0 km/u</div>
+          <div style="font-size:10px; color:var(--text-muted); font-family:var(--font-mono);" id="hudSpdKt">0 kt</div>
+        </div>
+      </div>
+      <div class="row" style="justify-content:space-between; margin-top:7px; font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">
+        <span id="hudVario">Vario: 0.0 m/s</span>
+        <span id="hudHdg">Koers: 000° • 0.0 km EBWE</span>
+      </div>
+    </div>
+
+    <!-- IGC Replay Speler -->
+    <div id="replayBar" class="replay-bar">
+      <div class="row" style="justify-content:space-between; flex-wrap:wrap;">
+        <div>
+          <strong id="replayTitle" style="color:var(--orange); font-size:12.5px;">IGC REPLAY</strong>
+          <span id="replayMeta" style="font-size:11px; color:var(--text-muted); margin-left:8px; font-family:var(--font-mono);"></span>
+        </div>
+        <div class="row" style="gap:4px;">
+          <button id="replayPlayPauseBtn" class="btn btn-primary btn-sm">Pauze</button>
+          <button class="btn btn-sm speed-btn" data-speed="1">1x</button>
+          <button class="btn btn-sm speed-btn btn-primary" data-speed="5">5x</button>
+          <button class="btn btn-sm speed-btn" data-speed="15">15x</button>
+          <button class="btn btn-sm speed-btn" data-speed="30">30x</button>
+          <button class="btn btn-sm speed-btn" data-speed="60">60x</button>
+          <button id="replayStopBtn" class="btn btn-sm">Stop</button>
+        </div>
+      </div>
+      <canvas id="barogramCanvas"></canvas>
+      <input type="range" id="replaySlider" min="0" max="100" value="0">
+    </div>
+  </main>
+</div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Vliegveld Weelde (EBWE) referentiepunt
+  const EBWE = { lat: 51.3947, lon: 4.9600, elev: 31, takeoffRadiusKm: 2.0 };
+
+  // Volledige voorgeprogrammeerde Weelde (EBWE) / Koninklijke Kempische Aeroclub (KAC) vloot (14 toestellen)
+  const DEFAULT_FLEET = [
+    { id: '3E8F21', reg: 'OO-VMC', type: 'Robin DR400/180 (Sleep)', category: 'TOW', color: '#f97316', selected: true },
+    { id: '3E8F22', reg: 'OO-KAC', type: 'Piper PA-18/DR400 (Sleep)', category: 'TOW', color: '#fb923c', selected: true },
+    { id: '3E4A12', reg: 'OO-KMG', type: 'Cessna 152', category: 'SEP', color: '#38bdf8', selected: true },
+    { id: '3E4B09', reg: 'OO-GVS', type: 'Cessna 172', category: 'SEP', color: '#0ea5e9', selected: true },
+    { id: '3E4C18', reg: 'OO-LBA', type: 'Robin DR400', category: 'SEP', color: '#6366f1', selected: true },
+    { id: '3E71A4', reg: 'OO-NTB', type: 'Scheibe Falke SF25C', category: 'TMG', color: '#a855f7', selected: true },
+    { id: 'DDA101', reg: 'OO-ZKA', type: 'ASK 21', category: 'GLIDER_2', color: '#10b981', selected: true },
+    { id: 'DDA102', reg: 'OO-ZKB', type: 'ASK 21', category: 'GLIDER_2', color: '#34d399', selected: true },
+    { id: 'DDA103', reg: 'OO-ZKC', type: 'DG-1000', category: 'GLIDER_2', color: '#14b8a6', selected: true },
+    { id: 'DDA104', reg: 'OO-ZKD', type: 'Twin Astir', category: 'GLIDER_2', color: '#06b6d4', selected: true },
+    { id: 'DDA201', reg: 'OO-ZKE', type: 'LS4', category: 'GLIDER_1', color: '#eab308', selected: true },
+    { id: 'DDA202', reg: 'OO-ZKF', type: 'Discus', category: 'GLIDER_1', color: '#f59e0b', selected: true },
+    { id: 'DDA203', reg: 'OO-ZKG', type: 'ASW 19', category: 'GLIDER_1', color: '#84cc16', selected: true },
+    { id: 'DDA204', reg: 'OO-ZKH', type: 'Pegase', category: 'GLIDER_1', color: '#ec4899', selected: true }
+  ];
+
+  // Offline vectordata Kempen / Noord-België / Zuid-Nederland
+  const CITIES = [
+    { name: 'WEELDE', lat: 51.4065, lon: 4.9960, major: true },
+    { name: 'Ravels', lat: 51.3720, lon: 4.9920, major: false },
+    { name: 'Poppel', lat: 51.4455, lon: 5.0410, major: false },
+    { name: 'Turnhout', lat: 51.3225, lon: 4.9480, major: true },
+    { name: 'Arendonk', lat: 51.3210, lon: 5.0860, major: false },
+    { name: 'Baarle-Hertog', lat: 51.4385, lon: 4.9295, major: false },
+    { name: 'Tilburg', lat: 51.5555, lon: 5.0913, major: true },
+    { name: 'Eindhoven', lat: 51.4416, lon: 5.4697, major: true }
+  ];
+
+  const AIRFIELDS = [
+    { icao: 'EBWE', name: 'Weelde', lat: 51.3947, lon: 4.9600, rwyHeading: 70, main: true },
+    { icao: 'EBZR', name: 'Zoersel', lat: 51.2647, lon: 4.7533, rwyHeading: 52, main: false },
+    { icao: 'EHGR', name: 'Gilze-Rijen', lat: 51.5674, lon: 4.9318, rwyHeading: 98, main: false },
+    { icao: 'EHEH', name: 'Eindhoven', lat: 51.4501, lon: 5.3745, rwyHeading: 33, main: false },
+    { icao: 'EHBD', name: 'Budel', lat: 51.2553, lon: 5.6014, rwyHeading: 32, main: false }
+  ];
+
+  const BE_NL_BORDER = [
+    [51.485, 4.715], [51.482, 4.795], [51.442, 4.845], [51.418, 4.895],
+    [51.456, 4.932], [51.445, 4.985], [51.472, 5.035], [51.455, 5.085],
+    [51.395, 5.105], [51.335, 5.145], [51.312, 5.225], [51.285, 5.320],
+    [51.265, 5.485], [51.235, 5.620]
+  ];
+
+  const ROADS = [
+    { name: 'E34', type: 'highway', pts: [[51.255, 4.680], [51.285, 4.840], [51.298, 4.965], [51.305, 5.115], [51.335, 5.290], [51.385, 5.450]] },
+    { name: 'A58', type: 'highway', pts: [[51.575, 4.750], [51.555, 4.920], [51.535, 5.095], [51.505, 5.280], [51.465, 5.420]] },
+    { name: 'N12', type: 'primary', pts: [[51.322, 4.948], [51.365, 4.972], [51.406, 4.996], [51.445, 5.041], [51.495, 5.075]] }
+  ];
+
+  const CANAL = [[51.245, 5.115], [51.315, 5.035], [51.332, 4.945], [51.345, 4.835], [51.325, 4.715]];
+
+  const state = {
+    fleet: [],
+    onlyEbweDeparted: true,
+    categoryFilter: 'ALL',
+    mapStyle: 'dark',
+    mode: 'SIM',
+    centerLat: EBWE.lat,
+    centerLon: EBWE.lon,
+    zoom: 11.2,
+    selectedId: 'DDA101',
+    followSelected: false,
+    telemetry: {},
+    simTime: 0,
+    loadedIgcFlight: null,
+    replay: { active: false, flight: null, index: 0, playing: false, speed: 5 }
+  };
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function formatTime(ms) {
+    const d = new Date(ms);
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const rs = s % 60;
+    if (h > 0) return `${h}u ${String(m).padStart(2,'0')}m`;
+    return `${String(m).padStart(2,'0')}:${String(rs).padStart(2,'0')}`;
+  }
+
+  function distanceKm(lat1, lon1, lat2, lon2) {
+    const dLat = (lat2 - lat1) * 111.12;
+    const dLon = (lon2 - lon1) * 111.12 * Math.cos(EBWE.lat * Math.PI / 180);
+    return Math.hypot(dLat, dLon);
+  }
+
+  function loadFleet() {
+    try {
+      const raw = localStorage.getItem('ebwe_radar_fleet_clean_v1');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_FLEET));
+  }
+
+  function saveFleet() {
+    try { localStorage.setItem('ebwe_radar_fleet_clean_v1', JSON.stringify(state.fleet)); } catch (e) {}
+  }
+
+  // 6 Gedetailleerde Top-Down Inline SVG Symbolen per categorie
+  function getCategorySvg(cat, color, headingDeg = 0, size = 24) {
+    const rot = `transform: rotate(${headingDeg}deg); transform-origin: 50% 50%;`;
+    switch (cat) {
+      case 'GLIDER_1':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="${rot}">
+          <g fill="${color}" stroke="#060b14" stroke-width="1.2" stroke-linejoin="round">
+            <path d="M20 4 C21.2 4 21.8 11 21.8 16 L38 17.2 L38 19 L21.6 19.2 L21.1 33 L25.5 34.5 L25.5 36 L20 35.2 L14.5 36 L14.5 34.5 L18.9 33 L18.4 19.2 L2 19 L2 17.2 L18.2 16 C18.2 11 18.8 4 20 4 Z"/>
+            <path d="M2 17.2 L1.2 14.5 M38 17.2 L38.8 14.5" stroke="${color}" stroke-width="1.6"/>
+            <ellipse cx="20" cy="11.5" rx="1.1" ry="3.2" fill="#060b14"/>
+          </g>
+        </svg>`;
+      case 'GLIDER_2':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="${rot}">
+          <g fill="${color}" stroke="#060b14" stroke-width="1.2" stroke-linejoin="round">
+            <path d="M20 3.5 C21.6 3.5 22.3 10.5 22.2 15.8 L37.5 15.2 L37.5 17.5 L22 18.8 L21.4 33.5 L26.5 35 L26.5 36.8 L20 35.8 L13.5 36.8 L13.5 35 L18.6 33.5 L18 18.8 L2.5 17.5 L2.5 15.2 L17.8 15.8 C17.7 10.5 18.4 3.5 20 3.5 Z"/>
+            <ellipse cx="20" cy="9.2" rx="1.2" ry="2.4" fill="#060b14"/>
+            <ellipse cx="20" cy="14.3" rx="1.2" ry="2.3" fill="#060b14"/>
+          </g>
+        </svg>`;
+      case 'TMG':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="${rot}">
+          <g fill="${color}" stroke="#060b14" stroke-width="1.2" stroke-linejoin="round">
+            <line x1="14.5" y1="3.5" x2="25.5" y2="3.5" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+            <path d="M18.2 5.2 L21.8 5.2 L22.4 15.5 L37 16.8 L37 19 L22.1 19.2 L21.3 33 L26 34.8 L26 36.5 L20 35.5 L14 36.5 L14 34.8 L18.7 33 L17.9 19.2 L3 19 L3 16.8 L17.6 15.5 Z"/>
+            <rect x="18.3" y="10" width="3.4" height="5" rx="1.5" fill="#060b14"/>
+          </g>
+        </svg>`;
+      case 'TOW':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="${rot}">
+          <g fill="${color}" stroke="#060b14" stroke-width="1.2" stroke-linejoin="round">
+            <line x1="14" y1="3.5" x2="26" y2="3.5" stroke="#f8fafc" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M18 5.5 L22 5.5 L22.5 13.5 L34 15 L34 18.5 L22.2 18 L21.4 29.5 L26.2 31.2 L26.2 33 L20 32.2 L13.8 33 L13.8 31.2 L18.6 29.5 L17.8 18 L6 18.5 L6 15 L17.5 13.5 Z"/>
+            <line x1="20" y1="32.5" x2="20" y2="36.5" stroke="#f8fafc" stroke-width="1.3"/>
+            <polygon points="20,36.2 18,39.2 22,39.2" fill="#ef4444" stroke="none"/>
+          </g>
+        </svg>`;
+      case 'HELI':
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="${rot}">
+          <g fill="${color}" stroke="#060b14" stroke-width="1.2">
+            <path d="M20 7 C23.2 7 24.5 11.5 24 17 L21.3 23 L21.1 34 L24.5 35.2 L24.5 36.8 L20 36 L15.5 36.8 L15.5 35.2 L18.9 34 L18.7 23 L16 17 C15.5 11.5 16.8 7 20 7 Z"/>
+            <line x1="6" y1="16" x2="34" y2="16" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+            <line x1="20" y1="3" x2="20" y2="29" stroke="#f8fafc" stroke-width="2" stroke-linecap="round"/>
+          </g>
+        </svg>`;
+      case 'SEP':
+      default:
+        return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" style="${rot}">
+          <g fill="${color}" stroke="#060b14" stroke-width="1.2" stroke-linejoin="round">
+            <line x1="14" y1="3.5" x2="26" y2="3.5" stroke="#f8fafc" stroke-width="2.1" stroke-linecap="round"/>
+            <path d="M18 5.5 L22 5.5 L22.5 13.5 L34.5 14.8 L34.5 18.5 L22.2 18.2 L21.4 31.5 L26.5 33.2 L26.5 35 L20 34.2 L13.5 35 L13.5 33.2 L18.6 31.5 L17.8 18.2 L5.5 18.5 L5.5 14.8 L17.5 13.5 Z"/>
+            <rect x="18.2" y="10" width="3.6" height="5.5" rx="1.4" fill="#060b14"/>
+          </g>
+        </svg>`;
+    }
+  }
+
+  function getStatusClass(status) {
+    if (status === 'Sleep') return 'st-sleep';
+    if (status === 'Thermiek') return 'st-thermiek';
+    if (status === 'Circuit') return 'st-circuit';
+    if (status === 'Geland') return 'st-geland';
+    return 'st-kruis';
+  }
+
+  // Canvas Kaart-engine
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  let viewW = 800, viewH = 600, dpr = 1;
+
+  function resizeCanvas() {
+    const rect = document.getElementById('mapViewport').getBoundingClientRect();
+    viewW = Math.max(200, rect.width);
+    viewH = Math.max(200, rect.height);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = viewW * dpr;
+    canvas.height = viewH * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function latLonToScreen(lat, lon) {
+    const pxPerDegLat = Math.pow(2, state.zoom) * 0.72;
+    const pxPerDegLon = pxPerDegLat * Math.cos(EBWE.lat * Math.PI / 180);
+    return {
+      x: viewW / 2 + (lon - state.centerLon) * pxPerDegLon,
+      y: viewH / 2 - (lat - state.centerLat) * pxPerDegLat,
+      pxPerKm: pxPerDegLat / 111.12
+    };
+  }
+
+  function screenToLatLon(x, y) {
+    const pxPerDegLat = Math.pow(2, state.zoom) * 0.72;
+    const pxPerDegLon = pxPerDegLat * Math.cos(EBWE.lat * Math.PI / 180);
+    return {
+      lat: state.centerLat - (y - viewH / 2) / pxPerDegLat,
+      lon: state.centerLon + (x - viewW / 2) / pxPerDegLon
+    };
+  }
+
+  function getMapPalette() {
+    switch (state.mapStyle) {
+      case 'roadmap':
+        return { bg: '#e9eef4', grid: 'rgba(100,116,139,0.14)', border: '#dc2626', highway: '#f59e0b', road: '#cbd5e1', water: '#38bdf8', cityText: '#1e293b', cityDot: '#475569', airspace: 'rgba(2,132,199,0.32)', ring: 'rgba(15,23,42,0.16)', rwy: '#1e293b', labelBg: 'rgba(255,255,255,0.92)', labelFg: '#0f172a' };
+      case 'terrain':
+        return { bg: '#132118', grid: 'rgba(167,243,208,0.08)', border: '#f87171', highway: '#d97706', road: '#2d4a39', water: '#0284c7', cityText: '#ecfdf5', cityDot: '#6ee7b7', airspace: 'rgba(52,211,153,0.28)', ring: 'rgba(167,243,208,0.15)', rwy: '#cbd5e1', labelBg: 'rgba(15,29,21,0.9)', labelFg: '#ecfdf5' };
+      case 'vfr':
+        return { bg: '#f4f1ea', grid: 'rgba(30,58,138,0.14)', border: '#b91c1c', highway: '#ea580c', road: '#a8a29e', water: '#0ea5e9', cityText: '#1e3a8a', cityDot: '#1d4ed8', airspace: 'rgba(29,78,216,0.38)', ring: 'rgba(30,58,138,0.2)', rwy: '#0f172a', labelBg: 'rgba(255,255,255,0.95)', labelFg: '#1e3a8a' };
+      default:
+        return { bg: '#070d18', grid: 'rgba(56,189,248,0.07)', border: '#f43f5e', highway: '#475569', road: '#1e293b', water: '#0369a1', cityText: '#cbd5e1', cityDot: '#64748b', airspace: 'rgba(56,189,248,0.28)', ring: 'rgba(56,189,248,0.15)', rwy: '#e2e8f0', labelBg: 'rgba(13,21,36,0.92)', labelFg: '#f8fafc' };
+    }
+  }
+
+  // Live EBWE Simulatie met automatische takeoff-detectie
+  function initSimulation() {
+    const now = Date.now();
+    state.fleet.forEach((ac, idx) => {
+      const startedFromEbwe = idx < 12;
+      const takeoffOffsetMs = (8 + idx * 7) * 60 * 1000;
+      state.telemetry[ac.id] = {
+        lat: startedFromEbwe ? EBWE.lat : 51.55,
+        lon: startedFromEbwe ? EBWE.lon : 5.20,
+        alt: 450,
+        speed: 105,
+        heading: 250,
+        vario: 0.5,
+        status: 'Kruisvlucht',
+        departedEbwe: startedFromEbwe,
+        takeoffTimeMs: startedFromEbwe ? now - takeoffOffsetMs : null,
+        isTowing: false,
+        trail: []
+      };
+    });
+    updateSimulation(0.1);
+  }
+
+  function updateSimulation(dt) {
+    state.simTime += dt;
+    const t = state.simTime;
+
+    state.fleet.forEach((ac, idx) => {
+      const tel = state.telemetry[ac.id];
+      if (!tel) return;
+
+      let lat = tel.lat, lon = tel.lon, alt = tel.alt, speed = tel.speed, heading = tel.heading, vario = 0, status = 'Kruisvlucht', isTowing = false;
+
+      if (ac.id === '3E8F21' || ac.id === 'DDA101') {
+        const cycle = t % 160;
+        if (cycle < 75) {
+          const p = cycle / 75;
+          const towLat = EBWE.lat - p * 0.032 + Math.sin(p * 3.1) * 0.008;
+          const towLon = EBWE.lon - p * 0.055 + p * p * 0.085;
+          const towAlt = 35 + p * 590;
+          heading = (248 - p * 145 + 360) % 360;
+          speed = 118;
+          vario = 3.1;
+          status = 'Sleep';
+          isTowing = true;
+          if (ac.id === '3E8F21') { lat = towLat; lon = towLon; alt = towAlt; }
+          else {
+            const rad = (heading + 180) * Math.PI / 180;
+            lat = towLat + Math.cos(rad) * 0.0006;
+            lon = towLon + Math.sin(rad) * 0.0009;
+            alt = towAlt + 4;
+          }
+        } else {
+          const p2 = (cycle - 75) / 85;
+          if (ac.id === '3E8F21') {
+            lat = (EBWE.lat - 0.024) * (1 - p2) + EBWE.lat * p2 + Math.sin(p2 * Math.PI) * 0.015;
+            lon = (EBWE.lon + 0.030) * (1 - p2) + EBWE.lon * p2;
+            alt = Math.max(35, 625 * (1 - p2) + 35 * p2);
+            speed = 162; vario = -3.2; heading = (290 + p2 * 40) % 360;
+            status = p2 > 0.85 ? 'Circuit' : 'Kruisvlucht';
+          } else {
+            const ang = p2 * Math.PI * 6;
+            lat = (EBWE.lat - 0.024) + Math.sin(ang) * 0.0045;
+            lon = (EBWE.lon + 0.030) + Math.cos(ang) * 0.007;
+            alt = 625 + p2 * 260; speed = 92; vario = 2.2;
+            heading = ((ang * 180 / Math.PI) + 90) % 360;
+            status = 'Thermiek';
+          }
+        }
+      } else if (ac.category === 'GLIDER_1' || ac.category === 'GLIDER_2') {
+        const phase = t * 0.075 + idx * 1.3;
+        const baseLat = EBWE.lat + Math.sin(idx * 2.1) * 0.055;
+        const baseLon = EBWE.lon + Math.cos(idx * 1.9) * 0.085;
+        lat = baseLat + Math.sin(phase) * (0.005 + (idx % 3) * 0.002);
+        lon = baseLon + Math.cos(phase) * (0.008 + (idx % 3) * 0.003);
+        heading = ((phase * 180 / Math.PI) + 90) % 360;
+        vario = Math.sin(t * 0.12 + idx) * 2.0 + 0.4;
+        alt = 920 + (idx * 65) + Math.sin(t * 0.05 + idx) * 240;
+        speed = 96 + Math.cos(phase) * 14;
+        status = vario > 0.8 ? 'Thermiek' : 'Kruisvlucht';
+      } else if (ac.category === 'TMG') {
+        const ang = t * 0.028;
+        lat = 51.375 + Math.sin(ang) * 0.05;
+        lon = 4.885 + Math.cos(ang) * 0.09;
+        heading = ((ang * 180 / Math.PI) + 90) % 360;
+        alt = 780 + Math.sin(t * 0.04) * 80;
+        speed = 144; vario = Math.cos(t * 0.04) * 0.5;
+        status = 'Kruisvlucht';
+      } else {
+        const ang = t * (0.032 + (idx % 3) * 0.006) + idx;
+        lat = EBWE.lat + Math.sin(ang) * (0.018 + (idx % 2) * 0.018);
+        lon = EBWE.lon + Math.cos(ang) * (0.032 + (idx % 2) * 0.028);
+        heading = ((ang * 180 / Math.PI) + 90) % 360;
+        alt = 380 + (idx % 4) * 130;
+        speed = 155 + (idx % 3) * 12;
+        vario = Math.sin(t * 0.09 + idx) * 0.4;
+        status = distanceKm(EBWE.lat, EBWE.lon, lat, lon) < 3.5 ? 'Circuit' : 'Kruisvlucht';
+      }
+
+      if (!tel.departedEbwe && distanceKm(EBWE.lat, EBWE.lon, lat, lon) <= EBWE.takeoffRadiusKm && alt > EBWE.elev + 20) {
+        tel.departedEbwe = true;
+        tel.takeoffTimeMs = Date.now();
+      }
+
+      tel.lat = lat; tel.lon = lon;
+      tel.alt = Math.round(alt);
+      tel.speed = Math.round(speed);
+      tel.heading = Math.round(heading);
+      tel.vario = Number(vario.toFixed(1));
+      tel.status = status;
+      tel.isTowing = isTowing;
+
+      const lastPt = tel.trail[tel.trail.length - 1];
+      if (!lastPt || distanceKm(lastPt.lat, lastPt.lon, lat, lon) > 0.06) {
+        tel.trail.push({ lat, lon, alt: tel.alt });
+        if (tel.trail.length > 100) tel.trail.shift();
+      }
+    });
+  }
+
+  async function fetchLiveOgn() {
+    if (state.mode !== 'OGN') return;
+    const url = document.getElementById('ognUrlInput').value.trim();
+    if (!url) return;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const xmlText = await res.text();
+      const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+      let updated = 0;
+      doc.querySelectorAll('m').forEach(m => {
+        const parts = (m.getAttribute('a') || '').split(',');
+        const lat = parseFloat(parts[0]), lon = parseFloat(parts[1]);
+        const alt = parseFloat(parts[4]) || 0;
+        const heading = parseFloat(parts[6]) || 0;
+        const speed = parseFloat(parts[7]) || 0;
+        const vario = parseFloat(parts[8]) || 0;
+        const flarmId = (parts[11] || '').toUpperCase().trim();
+        const ac = state.fleet.find(f => f.id === flarmId);
+        if (ac && !isNaN(lat) && !isNaN(lon)) {
+          const tel = state.telemetry[ac.id] || { trail: [], departedEbwe: false, takeoffTimeMs: null };
+          const dist = distanceKm(EBWE.lat, EBWE.lon, lat, lon);
+          if (!tel.departedEbwe && dist <= EBWE.takeoffRadiusKm && alt > EBWE.elev + 20) {
+            tel.departedEbwe = true;
+            tel.takeoffTimeMs = Date.now();
+          }
+          tel.lat = lat; tel.lon = lon; tel.alt = Math.round(alt);
+          tel.speed = Math.round(speed); tel.heading = Math.round(heading);
+          tel.vario = Number(vario.toFixed(1));
+          tel.status = speed < 25 ? 'Geland' : (vario > 0.8 ? 'Thermiek' : (dist < 3.5 ? 'Circuit' : 'Kruisvlucht'));
+          tel.trail.push({ lat, lon, alt: tel.alt });
+          if (tel.trail.length > 140) tel.trail.shift();
+          state.telemetry[ac.id] = tel;
+          updated++;
+        }
+      });
+      document.getElementById('statusLabel').textContent = `OGN LIVE (${updated} BAKENS)`;
+      document.getElementById('mobileStatusText').textContent = `● OGN LIVE (${updated})`;
+    } catch (e) {
+      document.getElementById('statusLabel').textContent = 'OGN CORS BLOKKADE';
+      document.getElementById('mobileStatusText').textContent = '● OGN FOUT';
+    }
+  }
+
+  // Kaart tekenen
+  const renderedPositions = [];
+  function isVisibleOnRadar(ac) {
+    if (!ac.selected) return false;
+    const tel = state.telemetry[ac.id];
+    if (!tel) return false;
+    if (state.onlyEbweDeparted && !tel.departedEbwe) return false;
+    if (state.categoryFilter === 'GLIDER' && !ac.category.startsWith('GLIDER')) return false;
+    if (state.categoryFilter === 'TMG' && ac.category !== 'TMG') return false;
+    if (state.categoryFilter === 'MOTOR' && !['SEP','TOW','HELI'].includes(ac.category)) return false;
+    return true;
+  }
+
+  function drawMap() {
+    const pal = getMapPalette();
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    // Raster
+    ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    for (let lat = 50.8; lat <= 52.0; lat += 0.1) {
+      const p = latLonToScreen(lat, EBWE.lon);
+      ctx.beginPath(); ctx.moveTo(0, p.y); ctx.lineTo(viewW, p.y); ctx.stroke();
+    }
+    for (let lon = 4.2; lon <= 5.8; lon += 0.1) {
+      const p = latLonToScreen(EBWE.lat, lon);
+      ctx.beginPath(); ctx.moveTo(p.x, 0); ctx.lineTo(p.x, viewH); ctx.stroke();
+    }
+
+    // Kanaal
+    ctx.strokeStyle = pal.water; ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    CANAL.forEach((pt, i) => { const s = latLonToScreen(pt[0], pt[1]); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+    ctx.stroke();
+
+    // Wegen
+    ROADS.forEach(r => {
+      ctx.strokeStyle = r.type === 'highway' ? pal.highway : pal.road;
+      ctx.lineWidth = r.type === 'highway' ? 2.5 : 1.5;
+      ctx.beginPath();
+      r.pts.forEach((pt, i) => { const s = latLonToScreen(pt[0], pt[1]); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+      ctx.stroke();
+      const mid = r.pts[Math.floor(r.pts.length / 2)];
+      const ms = latLonToScreen(mid[0], mid[1]);
+      ctx.fillStyle = pal.labelBg; ctx.fillRect(ms.x - 13, ms.y - 7, 26, 14);
+      ctx.fillStyle = r.type === 'highway' ? pal.highway : pal.cityText;
+      ctx.font = 'bold 9px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(r.name, ms.x, ms.y);
+    });
+
+    // Grens
+    ctx.save(); ctx.strokeStyle = pal.border; ctx.lineWidth = 1.8; ctx.setLineDash([7, 5]);
+    ctx.beginPath();
+    BE_NL_BORDER.forEach((pt, i) => { const s = latLonToScreen(pt[0], pt[1]); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+    ctx.stroke(); ctx.restore();
+
+    // EBWE Afstandsringen (2, 5, 10, 20, 30 km)
+    const ebweS = latLonToScreen(EBWE.lat, EBWE.lon);
+    [2, 5, 10, 20, 30].forEach(km => {
+      const rPx = km * ebweS.pxPerKm;
+      ctx.save();
+      ctx.strokeStyle = km === 2 ? 'rgba(16,185,129,0.55)' : (km === 10 ? pal.airspace : pal.ring);
+      ctx.lineWidth = km === 2 ? 1.5 : 1;
+      if (km !== 10) ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.arc(ebweS.x, ebweS.y, rPx, 0, Math.PI * 2); ctx.stroke();
+      if (km >= 5) {
+        ctx.fillStyle = pal.cityDot; ctx.font = '10px monospace'; ctx.textAlign = 'left';
+        ctx.fillText(`${km} km`, ebweS.x + 4, ebweS.y - rPx + 11);
+      }
+      ctx.restore();
+    });
+
+    // Steden
+    CITIES.forEach(c => {
+      const s = latLonToScreen(c.lat, c.lon);
+      ctx.fillStyle = pal.cityDot; ctx.beginPath(); ctx.arc(s.x, s.y, c.major ? 3.2 : 2.1, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = pal.cityText; ctx.font = c.major ? 'bold 11.5px sans-serif' : '10.5px sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText(c.name, s.x + 6, s.y);
+    });
+
+    // Vliegvelden & EBWE Baan 07/25
+    AIRFIELDS.forEach(af => {
+      const s = latLonToScreen(af.lat, af.lon);
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate((af.rwyHeading - 90) * Math.PI / 180);
+      const len = af.main ? Math.max(24, 3.0 * s.pxPerKm) : 14;
+      ctx.strokeStyle = af.main ? '#38bdf8' : pal.rwy; ctx.lineWidth = af.main ? 4.5 : 2.8;
+      ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+      ctx.restore();
+      ctx.fillStyle = af.main ? '#38bdf8' : pal.cityText;
+      ctx.font = af.main ? 'bold 11px monospace' : '10px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(af.main ? 'EBWE 07/25 (Weelde)' : `${af.icao} (${af.name})`, s.x, s.y + 16);
+    });
+
+    if (state.replay.active && state.replay.flight) {
+      drawReplayOverlay();
+      return;
+    }
+
+    // Sleepkabel tussen OO-VMC en OO-ZKA
+    const towTel = state.telemetry['3E8F21'], gTel = state.telemetry['DDA101'];
+    const towAc = state.fleet.find(f => f.id === '3E8F21'), gAc = state.fleet.find(f => f.id === 'DDA101');
+    if (towAc && gAc && isVisibleOnRadar(towAc) && isVisibleOnRadar(gAc) && towTel && gTel && towTel.isTowing) {
+      const p1 = latLonToScreen(towTel.lat, towTel.lon), p2 = latLonToScreen(gTel.lat, gTel.lon);
+      ctx.save(); ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); ctx.restore();
+    }
+
+    // Vliegtuigen & trails
+    renderedPositions.length = 0;
+    state.fleet.forEach(ac => {
+      if (!isVisibleOnRadar(ac)) return;
+      const tel = state.telemetry[ac.id];
+      if (!tel) return;
+
+      if (tel.trail && tel.trail.length > 1) {
+        ctx.save(); ctx.strokeStyle = ac.color; ctx.lineWidth = state.selectedId === ac.id ? 2.6 : 1.7;
+        ctx.globalAlpha = 0.72; ctx.beginPath();
+        tel.trail.forEach((pt, i) => { const s = latLonToScreen(pt.lat, pt.lon); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+        ctx.stroke(); ctx.restore();
+      }
+
+      const pos = latLonToScreen(tel.lat, tel.lon);
+      renderedPositions.push({ id: ac.id, x: pos.x, y: pos.y });
+
+      if (state.selectedId === ac.id) {
+        ctx.save(); ctx.strokeStyle = ac.color; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(pos.x, pos.y, 19, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+
+      drawAircraftShape(ctx, pos.x, pos.y, ac.category, ac.color, tel.heading);
+
+      const label = `${ac.reg} • ${tel.alt}m (${Math.round(tel.alt * 3.281)}ft)`;
+      ctx.font = 'bold 10px monospace';
+      const tw = ctx.measureText(label).width + 10;
+      ctx.fillStyle = pal.labelBg;
+      ctx.strokeStyle = state.selectedId === ac.id ? ac.color : 'rgba(148,163,184,0.3)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, pos.x + 14, pos.y - 9, tw, 17, 5, true, true);
+      ctx.fillStyle = pal.labelFg; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, pos.x + 19, pos.y);
+    });
+  }
+
+  function drawAircraftShape(ctx, x, y, cat, color, hdg) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(hdg * Math.PI / 180);
+    ctx.fillStyle = color; ctx.strokeStyle = '#060b14'; ctx.lineWidth = 1.2; ctx.lineJoin = 'round';
+    if (cat === 'GLIDER_1' || cat === 'GLIDER_2') {
+      ctx.beginPath();
+      ctx.moveTo(0,-14); ctx.lineTo(1.8,-4); ctx.lineTo(16,-2.5); ctx.lineTo(16,-0.5);
+      ctx.lineTo(1.6,0); ctx.lineTo(1.1,12); ctx.lineTo(5,13.5); ctx.lineTo(5,15);
+      ctx.lineTo(0,14.2); ctx.lineTo(-5,15); ctx.lineTo(-5,13.5); ctx.lineTo(-1.1,12);
+      ctx.lineTo(-1.6,0); ctx.lineTo(-16,-0.5); ctx.lineTo(-16,-2.5); ctx.lineTo(-1.8,-4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (cat === 'TMG') {
+      ctx.beginPath();
+      ctx.moveTo(0,-13); ctx.lineTo(2.2,-4); ctx.lineTo(15,-2.5); ctx.lineTo(15,0);
+      ctx.lineTo(2,0.5); ctx.lineTo(1.3,12); ctx.lineTo(5,13.5); ctx.lineTo(0,13);
+      ctx.lineTo(-5,13.5); ctx.lineTo(-1.3,12); ctx.lineTo(-2,0.5); ctx.lineTo(-15,0);
+      ctx.lineTo(-15,-2.5); ctx.lineTo(-2.2,-4); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0,-12); ctx.lineTo(2.4,-4); ctx.lineTo(13,-2.5); ctx.lineTo(13,1);
+      ctx.lineTo(2.2,0.5); ctx.lineTo(1.4,10.5); ctx.lineTo(5.5,12.2); ctx.lineTo(0,11.5);
+      ctx.lineTo(-5.5,12.2); ctx.lineTo(-1.4,10.5); ctx.lineTo(-2.2,0.5); ctx.lineTo(-13,1);
+      ctx.lineTo(-13,-2.5); ctx.lineTo(-2.4,-4); ctx.closePath(); ctx.fill(); ctx.stroke();
+      if (cat === 'TOW') {
+        ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.moveTo(0,15); ctx.lineTo(-2.2,18.5); ctx.lineTo(2.2,18.5); ctx.closePath(); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function roundRect(ctx, x, y, w, h, r, fill, stroke) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    if (fill) ctx.fill(); if (stroke) ctx.stroke();
+  }
+
+  // UI Rendering
+  function renderFleetUI() {
+    const listEl = document.getElementById('fleetList');
+    const visibleItems = state.fleet.filter(isVisibleOnRadar);
+    document.getElementById('fleetCount').textContent = `${visibleItems.length}/${state.fleet.length}`;
+
+    const listFiltered = state.fleet.filter(ac => {
+      const tel = state.telemetry[ac.id];
+      if (state.onlyEbweDeparted && (!tel || !tel.departedEbwe)) return false;
+      if (state.categoryFilter === 'GLIDER') return ac.category.startsWith('GLIDER');
+      if (state.categoryFilter === 'TMG') return ac.category === 'TMG';
+      if (state.categoryFilter === 'MOTOR') return ['SEP','TOW','HELI'].includes(ac.category);
+      return true;
+    });
+
+    listEl.innerHTML = listFiltered.map(ac => {
+      const tel = state.telemetry[ac.id] || { alt: 0, speed: 0, vario: 0, heading: 0, status: 'Kruisvlucht', departedEbwe: false, takeoffTimeMs: null };
+      const durStr = tel.takeoffTimeMs ? formatDuration((Date.now() - tel.takeoffTimeMs) / 1000) : '--:--';
+      const tOffStr = tel.takeoffTimeMs ? formatTime(tel.takeoffTimeMs) : '--:--';
+      const vSign = tel.vario > 0 ? '+' : '';
+      const vCol = tel.vario > 0.3 ? '#10b981' : (tel.vario < -0.5 ? '#f97316' : '#94a3b8');
+      return `
+        <div class="aircraft-item ${state.selectedId === ac.id ? 'selected-focus' : ''}" data-id="${ac.id}">
+          <input type="checkbox" class="ac-toggle" data-id="${ac.id}" ${ac.selected ? 'checked' : ''}>
+          <div class="ac-icon-box">${getCategorySvg(ac.category, ac.color, tel.heading, 24)}</div>
+          <div class="ac-info" data-focus="${ac.id}">
+            <div class="ac-top">
+              <span class="ac-reg">${ac.reg}</span>
+              <span class="flarm-badge" data-edit-id="${ac.id}" title="Klik om FLARM ID te wijzigen">${ac.id}</span>
+              <span class="status-badge ${getStatusClass(tel.status)}">${tel.status}</span>
+            </div>
+            <div class="ac-sub">${ac.type}</div>
+            <div class="ac-meta-row" id="meta-${ac.id}">
+              <span>Start: ${tOffStr}</span>
+              <span>Duur: ${durStr}</span>
+              <span>${String(tel.heading).padStart(3,'0')}°</span>
+            </div>
+          </div>
+          <div class="ac-live-mini" id="mini-${ac.id}">
+            <div style="color:#fff; font-weight:700;">${tel.alt} m</div>
+            <div style="color:var(--text-muted);">${tel.speed} km/u</div>
+            <div style="color:${vCol};">${vSign}${tel.vario} m/s</div>
+          </div>
+          <button class="btn btn-sm" data-del="${ac.id}" style="padding:3px 6px; color:#94a3b8;">✕</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function updateLiveHudAndMinis() {
+    state.fleet.forEach(ac => {
+      const tel = state.telemetry[ac.id];
+      if (!tel) return;
+      const mini = document.getElementById(`mini-${ac.id}`);
+      if (mini) {
+        const vSign = tel.vario > 0 ? '+' : '';
+        const vCol = tel.vario > 0.3 ? '#10b981' : (tel.vario < -0.5 ? '#f97316' : '#94a3b8');
+        mini.innerHTML = `<div style="color:#fff; font-weight:700;">${tel.alt} m</div><div style="color:var(--text-muted);">${tel.speed} km/u</div><div style="color:${vCol};">${vSign}${tel.vario} m/s</div>`;
+      }
+      const meta = document.getElementById(`meta-${ac.id}`);
+      if (meta && tel.takeoffTimeMs) {
+        meta.innerHTML = `<span>Start: ${formatTime(tel.takeoffTimeMs)}</span><span>Duur: ${formatDuration((Date.now() - tel.takeoffTimeMs)/1000)}</span><span>${String(tel.heading).padStart(3,'0')}°</span>`;
+      }
+    });
+
+    const hud = document.getElementById('telemetryHud');
+    if (state.selectedId && !state.replay.active) {
+      const ac = state.fleet.find(f => f.id === state.selectedId);
+      const tel = state.telemetry[state.selectedId];
+      if (ac && tel) {
+        hud.classList.add('visible');
+        document.getElementById('hudIconBox').innerHTML = getCategorySvg(ac.category, ac.color, tel.heading, 24);
+        document.getElementById('hudReg').textContent = ac.reg;
+        document.getElementById('hudFlarm').textContent = ac.id;
+        const sb = document.getElementById('hudStatusBadge');
+        sb.textContent = tel.status;
+        sb.className = `status-badge ${getStatusClass(tel.status)}`;
+        document.getElementById('hudType').textContent = ac.type;
+        document.getElementById('hudTakeoff').textContent = tel.takeoffTimeMs ? formatTime(tel.takeoffTimeMs) : '--:--';
+        document.getElementById('hudDuration').textContent = tel.takeoffTimeMs ? formatDuration((Date.now() - tel.takeoffTimeMs)/1000) : '00:00';
+        document.getElementById('hudAlt').textContent = `${tel.alt} m`;
+        document.getElementById('hudAltFt').textContent = `${Math.round(tel.alt * 3.28084)} ft`;
+        document.getElementById('hudSpd').textContent = `${tel.speed} km/u`;
+        document.getElementById('hudSpdKt').textContent = `${Math.round(tel.speed * 0.539957)} kt`;
+        const sign = tel.vario > 0 ? '+' : '';
+        document.getElementById('hudVario').textContent = `Vario: ${sign}${tel.vario} m/s`;
+        document.getElementById('hudHdg').textContent = `Koers: ${String(tel.heading).padStart(3,'0')}° • ${distanceKm(EBWE.lat, EBWE.lon, tel.lat, tel.lon).toFixed(1)} km EBWE`;
+        if (state.followSelected) { state.centerLat = tel.lat; state.centerLon = tel.lon; }
+      }
+    }
+  }
+
+  // Eigen IGC Parser & Replay Speler
+  function parseIgc(text, name) {
+    const pts = [];
+    let reg = name.replace(/\.igc$/i, '').toUpperCase();
+    text.split(/\r?\n/).forEach(l => {
+      if (l.startsWith('HFGIDGLIDERID:')) reg = l.split(':')[1].trim() || reg;
+      else if (l.startsWith('B') && l.length >= 35) {
+        const hh = l.slice(1,3), mm = l.slice(3,5), ss = l.slice(5,7);
+        let lat = parseInt(l.slice(7,9),10) + parseInt(l.slice(9,14),10)/60000;
+        if (l[14] === 'S') lat = -lat;
+        let lon = parseInt(l.slice(15,18),10) + parseInt(l.slice(18,23),10)/60000;
+        if (l[23] === 'W') lon = -lon;
+        const alt = parseInt(l.slice(30,35),10) || parseInt(l.slice(25,30),10) || 0;
+        if (!isNaN(lat) && !isNaN(lon)) pts.push({ lat, lon, alt, speed: 105, heading: 0, time: `${hh}:${mm}:${ss}` });
+      }
+    });
+    for (let i = 1; i < pts.length; i++) {
+      const dy = pts[i].lat - pts[i-1].lat;
+      const dx = (pts[i].lon - pts[i-1].lon) * Math.cos(pts[i].lat * Math.PI / 180);
+      pts[i].heading = Math.round((Math.atan2(dx, dy) * 180 / Math.PI + 360) % 360);
+    }
+    return { reg, pts };
+  }
+
+  function drawBarogram() {
+    const bc = document.getElementById('barogramCanvas'), bctx = bc.getContext('2d');
+    const r = bc.getBoundingClientRect();
+    if (!r.width || !state.replay.flight) return;
+    bc.width = r.width * dpr; bc.height = r.height * dpr; bctx.setTransform(dpr,0,0,dpr,0,0);
+    const pts = state.replay.flight.points;
+    const maxA = Math.max(...pts.map(p => p.alt), 500), minA = Math.min(...pts.map(p => p.alt), 0);
+    const span = Math.max(100, maxA - minA);
+    bctx.clearRect(0, 0, r.width, r.height);
+    bctx.beginPath();
+    pts.forEach((p, i) => {
+      const x = (i / (pts.length - 1)) * r.width;
+      const y = r.height - 6 - ((p.alt - minA) / span) * (r.height - 14);
+      if (i === 0) bctx.moveTo(x, y); else bctx.lineTo(x, y);
+    });
+    bctx.strokeStyle = '#38bdf8'; bctx.lineWidth = 2; bctx.stroke();
+    const cx = (state.replay.index / (pts.length - 1)) * r.width;
+    bctx.strokeStyle = '#f97316'; bctx.lineWidth = 2; bctx.beginPath(); bctx.moveTo(cx, 0); bctx.lineTo(cx, r.height); bctx.stroke();
+  }
+
+  function drawReplayOverlay() {
+    const f = state.replay.flight, pts = f.points;
+    const cur = Math.min(Math.floor(state.replay.index), pts.length - 1);
+    ctx.save(); ctx.strokeStyle = 'rgba(148,163,184,0.35)'; ctx.lineWidth = 2; ctx.beginPath();
+    pts.forEach((p, i) => { const s = latLonToScreen(p.lat, p.lon); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); });
+    ctx.stroke();
+    ctx.strokeStyle = f.color || '#f97316'; ctx.lineWidth = 3; ctx.beginPath();
+    for (let i = 0; i <= cur; i++) { const s = latLonToScreen(pts[i].lat, pts[i].lon); if (i === 0) ctx.moveTo(s.x, s.y); else ctx.lineTo(s.x, s.y); }
+    ctx.stroke(); ctx.restore();
+    const cp = pts[cur], sp = latLonToScreen(cp.lat, cp.lon);
+    drawAircraftShape(ctx, sp.x, sp.y, f.category || 'GLIDER_1', f.color || '#f97316', cp.heading || 0);
+    document.getElementById('replayMeta').textContent = `${cp.time || ''} • ${cp.alt} m (${Math.round(cp.alt * 3.281)} ft)`;
+    document.getElementById('replaySlider').value = cur;
+    drawBarogram();
+  }
+
+  function startReplay(flight) {
+    state.replay.active = true; state.replay.flight = flight; state.replay.index = 0; state.replay.playing = true;
+    document.getElementById('replaySlider').max = flight.points.length - 1;
+    document.getElementById('replayTitle').textContent = `IGC REPLAY: ${flight.reg}`;
+    document.getElementById('replayBar').classList.add('visible');
+    document.getElementById('telemetryHud').classList.remove('visible');
+    document.getElementById('replayPlayPauseBtn').textContent = 'Pauze';
+    const mid = flight.points[Math.floor(flight.points.length / 2)];
+    state.centerLat = mid.lat; state.centerLon = mid.lon; state.zoom = 10.6;
+    document.getElementById('sidebar').classList.remove('open');
+    document.getElementById('sidebarBackdrop').classList.remove('open');
+    drawBarogram();
+  }
+
+  function renderLegend() {
+    const cats = [
+      { cat: 'GLIDER_1', color: '#eab308', label: 'Zweef 1-zit' },
+      { cat: 'GLIDER_2', color: '#10b981', label: 'Zweef 2-zit' },
+      { cat: 'TMG', color: '#a855f7', label: 'TMG Falke' },
+      { cat: 'SEP', color: '#38bdf8', label: 'Motor (SEP)' },
+      { cat: 'TOW', color: '#f97316', label: 'Sleepkist' },
+      { cat: 'HELI', color: '#94a3b8', label: 'Helikopter' }
+    ];
+    document.getElementById('legendContainer').innerHTML = cats.map(c => `<div class="legend-item">${getCategorySvg(c.cat, c.color, 0, 19)}<span>${c.label}</span></div>`).join('');
+  }
+
+  // Pan & Zoom Events
+  let isDragging = false, dragX = 0, dragY = 0, startLat = 0, startLon = 0, moved = 0, lastPinch = 0;
+  canvas.addEventListener('mousedown', e => { isDragging = true; moved = 0; dragX = e.clientX; dragY = e.clientY; startLat = state.centerLat; startLon = state.centerLon; });
+  window.addEventListener('mousemove', e => {
+    const r = canvas.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
+      const g = screenToLatLon(e.clientX - r.left, e.clientY - r.top);
+      document.getElementById('cursorCoordsLabel').textContent = `${g.lat.toFixed(4)}°N 00${g.lon.toFixed(4)}°E`;
+    }
+    if (!isDragging) return;
+    const dx = e.clientX - dragX, dy = e.clientY - dragY;
+    moved += Math.hypot(dx, dy);
+    const py = Math.pow(2, state.zoom) * 0.72, px = py * Math.cos(EBWE.lat * Math.PI / 180);
+    state.centerLon = startLon - dx / px; state.centerLat = startLat + dy / py; state.followSelected = false;
+  });
+  window.addEventListener('mouseup', e => {
+    if (isDragging && moved < 6) {
+      const r = canvas.getBoundingClientRect();
+      const tx = e.clientX - r.left, ty = e.clientY - r.top;
+      let hit = null, best = 30;
+      renderedPositions.forEach(p => { const d = Math.hypot(p.x - tx, p.y - ty); if (d < best) { best = d; hit = p.id; } });
+      if (hit) { state.selectedId = hit; renderFleetUI(); updateLiveHudAndMinis(); }
+    }
+    isDragging = false;
+  });
+  canvas.addEventListener('wheel', e => { e.preventDefault(); state.zoom = Math.max(8.5, Math.min(14.5, state.zoom + (e.deltaY < 0 ? 0.35 : -0.35))); }, { passive: false });
+
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) { isDragging = true; moved = 0; dragX = e.touches[0].clientX; dragY = e.touches[0].clientY; startLat = state.centerLat; startLon = state.centerLon; }
+    else if (e.touches.length === 2) { isDragging = false; lastPinch = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); }
+  }, { passive: true });
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    if (e.touches.length === 1 && isDragging) {
+      const dx = e.touches[0].clientX - dragX, dy = e.touches[0].clientY - dragY; moved += Math.hypot(dx, dy);
+      const py = Math.pow(2, state.zoom) * 0.72, px = py * Math.cos(EBWE.lat * Math.PI / 180);
+      state.centerLon = startLon - dx / px; state.centerLat = startLat + dy / py; state.followSelected = false;
+    } else if (e.touches.length === 2) {
+      const d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      if (lastPinch > 0) state.zoom = Math.max(8.5, Math.min(14.5, state.zoom + (d - lastPinch) * 0.012));
+      lastPinch = d;
+    }
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => { isDragging = false; lastPinch = 0; });
+
+  function bindEvents() {
+    window.addEventListener('resize', resizeCanvas);
+    document.getElementById('openSidebarBtn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebarBackdrop').classList.add('open');
+      document.getElementById('closeSidebarBtn').style.display = 'inline-flex';
+    });
+    const closeSb = () => { document.getElementById('sidebar').classList.remove('open'); document.getElementById('sidebarBackdrop').classList.remove('open'); };
+    document.getElementById('closeSidebarBtn').addEventListener('click', closeSb);
+    document.getElementById('sidebarBackdrop').addEventListener('click', closeSb);
+
+    document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-pane').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      document.getElementById('pane-' + b.dataset.tab).classList.add('active');
+    }));
+
+    document.getElementById('onlyEbweToggle').addEventListener('change', e => {
+      state.onlyEbweDeparted = e.target.checked;
+      renderFleetUI();
+      showToast(state.onlyEbweDeparted ? 'Filter: alleen gestart vanaf EBWE' : 'Alle toestellen zichtbaar');
+    });
+
+    document.querySelectorAll('.map-style-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.map-style-btn').forEach(x => x.classList.remove('btn-primary'));
+      b.classList.add('btn-primary');
+      state.mapStyle = b.dataset.style;
+    }));
+
+    document.getElementById('zoomInBtn').addEventListener('click', () => state.zoom = Math.min(14.5, state.zoom + 0.5));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => state.zoom = Math.max(8.5, state.zoom - 0.5));
+    document.getElementById('centerWeeldeBtn').addEventListener('click', () => { state.centerLat = EBWE.lat; state.centerLon = EBWE.lon; state.zoom = 11.2; state.followSelected = false; showToast('Gecentreerd op EBWE'); });
+
+    document.getElementById('toggleOgnSettingsBtn').addEventListener('click', () => {
+      const box = document.getElementById('ognSettingsBox');
+      box.style.display = box.style.display === 'none' ? 'block' : 'none';
+    });
+    document.getElementById('modeSimBtn').addEventListener('click', () => {
+      state.mode = 'SIM';
+      document.getElementById('modeSimBtn').classList.add('btn-primary');
+      document.getElementById('modeOgnBtn').classList.remove('btn-primary');
+      document.getElementById('statusLabel').textContent = 'EBWE SIMULATIE ACTIEF';
+      document.getElementById('mobileStatusText').textContent = '● ACTIEF';
+    });
+    document.getElementById('modeOgnBtn').addEventListener('click', () => {
+      state.mode = 'OGN';
+      document.getElementById('modeOgnBtn').classList.add('btn-primary');
+      document.getElementById('modeSimBtn').classList.remove('btn-primary');
+      fetchLiveOgn();
+    });
+    document.getElementById('syncDdbBtn').addEventListener('click', async () => {
+      showToast('OGN Device Database controleren...');
+      try {
+        const res = await fetch('https://ddb.glidernet.org/download/?j=1');
+        const data = await res.json();
+        let synced = 0;
+        if (data && Array.isArray(data.devices)) {
+          state.fleet.forEach(ac => {
+            const cleanReg = ac.reg.replace('-', '').toUpperCase();
+            const match = data.devices.find(d => (d.registration || '').replace('-', '').toUpperCase() === cleanReg);
+            if (match && match.device_id) {
+              ac.id = match.device_id.toUpperCase();
+              synced++;
+            }
+          });
+        }
+        saveFleet(); renderFleetUI();
+        showToast(`${synced} FLARM ID's bijgewerkt`);
+      } catch (e) {
+        showToast('OGN DDB offline/geblokkeerd in sandbox');
+      }
+    });
+    document.getElementById('resetFleetBtn').addEventListener('click', () => {
+      state.fleet = JSON.parse(JSON.stringify(DEFAULT_FLEET)); saveFleet(); initSimulation(); renderFleetUI(); showToast('Weelde vloot hersteld');
+    });
+
+    document.getElementById('addAircraftForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const id = document.getElementById('newFlarmId').value.trim().toUpperCase();
+      const reg = document.getElementById('newReg').value.trim().toUpperCase();
+      const type = document.getElementById('newType').value.trim();
+      const category = document.getElementById('newCat').value;
+      const color = document.getElementById('newColor').value;
+      if (!/^[0-9A-F]{6}$/.test(id)) { showToast('Ongeldige 6-cijferige hex FLARM ID'); return; }
+      if (state.fleet.some(f => f.id === id)) { showToast('FLARM ID bestaat al'); return; }
+      state.fleet.unshift({ id, reg, type, category, color, selected: true });
+      state.telemetry[id] = { lat: EBWE.lat + 0.005, lon: EBWE.lon + 0.005, alt: 550, speed: 110, heading: 250, vario: 1.0, status: 'Kruisvlucht', departedEbwe: true, takeoffTimeMs: Date.now(), trail: [] };
+      saveFleet(); renderFleetUI(); e.target.reset(); showToast(`${reg} (${id}) toegevoegd`);
+    });
+
+    document.getElementById('selectAllBtn').addEventListener('click', () => { state.fleet.forEach(f => f.selected = true); saveFleet(); renderFleetUI(); });
+    document.getElementById('selectNoneBtn').addEventListener('click', () => { state.fleet.forEach(f => f.selected = false); saveFleet(); renderFleetUI(); });
+    document.getElementById('categoryPills').addEventListener('click', e => {
+      const p = e.target.closest('.pill'); if (!p) return;
+      document.querySelectorAll('#categoryPills .pill').forEach(x => x.classList.remove('active'));
+      p.classList.add('active'); state.categoryFilter = p.dataset.cat; renderFleetUI();
+    });
+
+    document.getElementById('fleetList').addEventListener('click', e => {
+      const t = e.target.closest('.ac-toggle');
+      if (t) { const ac = state.fleet.find(f => f.id === t.dataset.id); if (ac) { ac.selected = t.checked; saveFleet(); document.getElementById('fleetCount').textContent = `${state.fleet.filter(isVisibleOnRadar).length}/${state.fleet.length}`; } return; }
+      const d = e.target.closest('[data-del]');
+      if (d) { state.fleet = state.fleet.filter(f => f.id !== d.dataset.del); if (state.selectedId === d.dataset.del) { state.selectedId = null; document.getElementById('telemetryHud').classList.remove('visible'); } saveFleet(); renderFleetUI(); return; }
+      const ed = e.target.closest('[data-edit-id]');
+      if (ed) {
+        const oldId = ed.dataset.editId, ac = state.fleet.find(f => f.id === oldId); if (!ac) return;
+        const inp = document.createElement('input'); inp.type = 'text'; inp.value = oldId; inp.maxLength = 6;
+        inp.style.cssText = 'width:64px; padding:1px 4px; font-size:10.5px; font-family:monospace;';
+        ed.replaceWith(inp); inp.focus();
+        inp.addEventListener('blur', () => {
+          const v = inp.value.trim().toUpperCase();
+          if (/^[0-9A-F]{6}$/.test(v) && v !== oldId) { state.telemetry[v] = state.telemetry[oldId]; delete state.telemetry[oldId]; ac.id = v; saveFleet(); }
+          renderFleetUI();
+        });
+        return;
+      }
+      const f = e.target.closest('[data-focus]');
+      if (f) { state.selectedId = f.dataset.focus; const tel = state.telemetry[state.selectedId]; if (tel) { state.centerLat = tel.lat; state.centerLon = tel.lon; } renderFleetUI(); updateLiveHudAndMinis(); closeSb(); }
+    });
+
+    document.getElementById('hudCloseBtn').addEventListener('click', () => { state.selectedId = null; state.followSelected = false; document.getElementById('telemetryHud').classList.remove('visible'); renderFleetUI(); });
+    document.getElementById('hudFollowBtn').addEventListener('click', () => { state.followSelected = !state.followSelected; document.getElementById('hudFollowBtn').classList.toggle('btn-primary', state.followSelected); });
+
+    // Eigen IGC upload & replay
+    document.getElementById('igcFileInput').addEventListener('change', e => {
+      const file = e.target.files[0]; if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        const parsed = parseIgc(ev.target.result, file.name);
+        if (parsed.pts.length < 2) { showToast('Geen geldige GPS-punten in IGC bestand'); return; }
+        const maxAlt = Math.max(...parsed.pts.map(p => p.alt));
+        state.loadedIgcFlight = {
+          reg: parsed.reg,
+          fileName: file.name,
+          category: 'GLIDER_1',
+          color: '#f97316',
+          points: parsed.pts,
+          maxAlt
+        };
+        document.getElementById('loadedIgcCard').style.display = 'block';
+        document.getElementById('loadedIgcReg').textContent = parsed.reg;
+        document.getElementById('loadedIgcFile').textContent = file.name;
+        document.getElementById('loadedIgcPts').textContent = `${parsed.pts.length} punten`;
+        document.getElementById('loadedIgcMaxAlt').textContent = `Max ${maxAlt} m`;
+        startReplay(state.loadedIgcFlight);
+      };
+      r.readAsText(file);
+    });
+
+    document.getElementById('replayLoadedIgcBtn').addEventListener('click', () => {
+      if (state.loadedIgcFlight) startReplay(state.loadedIgcFlight);
+    });
+
+    document.getElementById('clearLoadedIgcBtn').addEventListener('click', () => {
+      state.loadedIgcFlight = null;
+      state.replay.active = false;
+      state.replay.playing = false;
+      document.getElementById('loadedIgcCard').style.display = 'none';
+      document.getElementById('replayBar').classList.remove('visible');
+      document.getElementById('igcFileInput').value = '';
+    });
+
+    document.getElementById('replayPlayPauseBtn').addEventListener('click', () => {
+      state.replay.playing = !state.replay.playing;
+      document.getElementById('replayPlayPauseBtn').textContent = state.replay.playing ? 'Pauze' : 'Afspelen';
+    });
+    document.getElementById('replayStopBtn').addEventListener('click', () => {
+      state.replay.active = false; state.replay.playing = false;
+      document.getElementById('replayBar').classList.remove('visible');
+    });
+    document.getElementById('replaySlider').addEventListener('input', e => state.replay.index = parseInt(e.target.value, 10));
+    document.querySelectorAll('.speed-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.speed-btn').forEach(x => x.classList.remove('btn-primary'));
+      b.classList.add('btn-primary'); state.replay.speed = parseInt(b.dataset.speed, 10);
+    }));
+  }
+
+  let lastFrame = performance.now(), lastUi = 0;
+  function loop(now) {
+    const dt = Math.min((now - lastFrame) / 1000, 0.25); lastFrame = now;
+    if (state.replay.active && state.replay.playing && state.replay.flight) {
+      state.replay.index += dt * state.replay.speed * 1.5;
+      if (state.replay.index >= state.replay.flight.points.length - 1) {
+        state.replay.index = state.replay.flight.points.length - 1;
+        state.replay.playing = false;
+        document.getElementById('replayPlayPauseBtn').textContent = 'Opnieuw';
+      }
+    } else if (state.mode === 'SIM') {
+      updateSimulation(dt);
+    }
+    drawMap();
+    if (now - lastUi > 600) { updateLiveHudAndMinis(); lastUi = now; }
+    requestAnimationFrame(loop);
+  }
+
+  function init() {
+    state.fleet = loadFleet();
+    resizeCanvas();
+    initSimulation();
+    renderLegend();
+    renderFleetUI();
+    updateLiveHudAndMinis();
+    bindEvents();
+    setInterval(fetchLiveOgn, 5000);
+    requestAnimationFrame(loop);
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
